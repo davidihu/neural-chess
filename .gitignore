@@ -7,16 +7,18 @@ __pycache__/
 # Large or generated files: never committed
 data/*
 !data/.gitkeep
-logs/*
-!logs/.gitkeep
-!logs/training_log.csv   # the record of the training run
 saves/*
 !saves/.gitkeep
 
-# Only the current best network is committed (a few MB)
+# Logs: only the training record
+logs/*
+!logs/.gitkeep
+!logs/training_log.csv
+
+# Networks: only the strongest one, so the game works out of the box
 models/*
 !models/.gitkeep
-!models/best.pt          # the strongest network, so the game works out of the box
+!models/best.pt
 
 # Shareable play-only zips
 dist/
