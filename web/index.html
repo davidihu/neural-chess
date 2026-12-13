@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neural Chess</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Neural Chess</h1>
+    <span id="opponent" class="muted"></span>
+  </header>
+
+  <main>
+    <!-- Strength bar: white's share grows from the bottom (UI-9) -->
+    <div id="evalbar" title="How the AI judges the position">
+      <div id="evalbar-black"></div>
+      <div id="evalbar-white"></div>
+    </div>
+
+    <div id="board-wrap">
+      <div id="board" aria-label="Chess board"></div>
+      <div id="thinking" hidden><span class="spinner"></span>AI is thinking…</div>
+    </div>
+
+    <aside>
+      <div id="status" class="card"></div>
+
+      <div class="card">
+        <h2>Position</h2>
+        <div class="wdl">
+          <div><span class="dot white-dot"></span>White wins <b id="p-white">–</b></div>
+          <div><span class="dot draw-dot"></span>Draw <b id="p-draw">–</b></div>
+          <div><span class="dot black-dot"></span>Black wins <b id="p-black">–</b></div>
+        </div>
+        <div class="muted small" id="material"></div>
+        <div class="muted small" id="search-info"></div>
+      </div>
+
+      <div class="card moves-card">
+        <h2>Moves</h2>
+        <ol id="moves"></ol>
+      </div>
+
+      <div class="buttons">
+        <button id="btn-new" class="primary">New game</button>
+        <button id="btn-undo">Undo</button>
+        <button id="btn-resign">Resign</button>
+        <button id="btn-save">Save</button>
+        <button id="btn-load">Load</button>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" hidden></div>
+
+  <!-- New game (UI-1) -->
+  <dialog id="dlg-new">
+    <form method="dialog">
+      <h2>New game</h2>
+      <fieldset>
+        <legend>You play</legend>
+        <label><input type="radio" name="color" value="white" checked> White</label>
+        <label><input type="radio" name="color" value="black"> Black</label>
+        <label><input type="radio" name="color" value="random"> Random</label>
+      </fieldset>
+      <fieldset>
+        <legend>Difficulty</legend>
+        <label><input type="radio" name="difficulty" value="casual"> Casual <span class="muted">(quick, a little random)</span></label>
+        <label><input type="radio" name="difficulty" value="full" checked> Full <span class="muted">(thinks longer, best move)</span></label>
+      </fieldset>
+      <label class="block">Network
+        <select name="model" id="sel-model"></select>
+      </label>
+      <div class="dlg-buttons">
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="ok" class="primary">Start</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Promotion picker (UI-5) -->
+  <dialog id="dlg-promo">
+    <h2>Promote to</h2>
+    <div id="promo-choices"></div>
+  </dialog>
+
+  <!-- Resign confirmation -->
+  <dialog id="dlg-resign">
+    <form method="dialog">
+      <h2>Resign this game?</h2>
+      <div class="dlg-buttons">
+        <button value="cancel">Keep playing</button>
+        <button value="ok" class="danger">Resign</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Save (UI-13) -->
+  <dialog id="dlg-save">
+    <form method="dialog">
+      <h2>Save game</h2>
+      <label class="block">Name <input id="save-name" maxlength="60" required></label>
+      <p class="muted small">Your game is also saved automatically after every move.</p>
+      <div class="dlg-buttons">
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="ok" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Load (UI-14) -->
+  <dialog id="dlg-load">
+    <h2>Load a game</h2>
+    <ul id="save-list"></ul>
+    <div class="dlg-buttons"><button id="load-cancel">Cancel</button></div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

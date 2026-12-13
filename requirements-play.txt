@@ -1,0 +1,7 @@
+# What the game needs (no GPU required).
+torch>=2.6
+chess>=1.11
+numpy>=2.0
+pyyaml>=6.0
+fastapi>=0.115
+uvicorn>=0.30

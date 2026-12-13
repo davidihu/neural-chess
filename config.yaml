@@ -1,0 +1,80 @@
+# Neural Chess settings.
+# Every tunable number lives here, so you can experiment without touching code.
+# Lines starting with # are comments.
+
+network:
+  # Size of the residual network. Bigger = stronger in the long run, but slower
+  # to train and to play. 6 x 64 trains quickly on a GTX 1080 Ti.
+  blocks: 6          # number of residual blocks
+  channels: 64       # filters per convolution
+
+mcts:
+  # PUCT exploration constant: higher = try more different moves,
+  # lower = focus on the moves the network already likes.
+  c_puct: 1.5
+  # "First play urgency": how an unvisited move is valued before it is searched,
+  # as (parent's value - fpu_reduction). Discourages wasting visits on moves
+  # the network rates as unlikely.
+  fpu_reduction: 0.25
+  # How many positions are sent to the network at once. Larger batches keep a
+  # GPU busier; on a CPU, 8 is plenty.
+  batch_size: 8
+  # Dirichlet noise added at the root during self-play, so the AI sometimes
+  # tries moves it would otherwise ignore. Not used when playing you.
+  dirichlet_alpha: 0.3
+  dirichlet_epsilon: 0.25
+
+selfplay:
+  games_per_loop: 400      # games played by the best network in each loop
+  simulations: 200         # search size per move (more = better data, slower)
+  workers: 4               # separate processes; about half your CPU cores is a good start
+  concurrent_games: 32     # games in progress per worker (bigger GPU batches)
+  temperature: 1.0         # random move choice (in proportion to visits) ...
+  temperature_plies: 30    # ... for this many half-moves, then:
+  # final_temperature: the randomness after that. 1.0 keeps choosing in proportion
+  # to visits all game long. An untrained network that plays its top move just
+  # shuffles pieces until a threefold repetition, which teaches it nothing; with
+  # 1.0 about 40% of early games end in checkmate instead. Once the network
+  # beats the "material" yardstick most of the time, try lowering it to ~0.3.
+  final_temperature: 0.5
+  # Self-play's own first-play-urgency (overrides mcts.fpu_reduction). 0 lets the
+  # search spread visits over more moves, which also prevents the shuffling.
+  fpu_reduction: 0.0
+  max_plies: 400           # longer games are stopped and scored as a draw
+  resign_threshold: -0.9   # resign when the search's value drops below this ...
+  resign_consecutive: 3    # ... this many moves in a row
+  # Share of games never resigned. 1.0 = no resigning at all: in this project's
+  # runs about 40% of resignations were wrong (see false_resign_rate in the log),
+  # which taught the value head wrong results. Games are short enough to finish.
+  no_resign_fraction: 1.0
+  flush_every: 16          # save finished games to disk every N games
+
+training:
+  steps_per_loop: 1000     # learning steps per loop
+  batch_size: 256          # positions per step
+  learning_rate: 0.0003    # lowered from 0.001 once progress levelled off (~loop 100)
+  weight_decay: 0.0001
+  value_loss_weight: 1.0
+  replay_window: 250000    # train on the newest N positions only
+  min_positions: 20000     # don't train until the buffer has at least this many
+  delete_old_data: true    # delete self-play files that fall out of the window
+
+evaluation:
+  games: 80                # candidate vs best (more games = less luck)
+  simulations: 100
+  promote_threshold: 0.52  # candidate must score at least this to become best
+  opening_random_plies: 12 # vary the openings so games aren't all identical
+  fpu_reduction: 0.0       # like self-play; fewer repetition draws between similar networks
+  yardstick_games: 20      # vs random and vs material, after each promotion
+  yardstick_simulations: 100
+
+play:
+  # The two difficulty levels for playing against a human.
+  casual:
+    simulations: 50      # search size per move
+    temperature: 0.6     # > 0 adds randomness to move choice
+  full:
+    simulations: 800     # about a second per move on a GTX 1080 Ti PC
+    temperature: 0.0     # 0 = always play the most-searched move
+
+device: auto   # "auto" uses the GPU if PyTorch can see one, else the CPU

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Large or generated files: never committed
+data/*
+!data/.gitkeep
+logs/*
+!logs/.gitkeep
+!logs/training_log.csv   # the record of the training run
+saves/*
+!saves/.gitkeep
+
+# Only the current best network is committed (a few MB)
+models/*
+!models/.gitkeep
+!models/best.pt          # the strongest network, so the game works out of the box
+
+# Shareable play-only zips
+dist/
+
+# Editor and OS clutter
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
