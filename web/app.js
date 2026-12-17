@@ -141,6 +141,7 @@ function render() {
   $("thinking").hidden = !busy;
   renderStatus();
   renderStrength();
+  renderCaptured();
   renderMoves();
 
   $("btn-undo").disabled = busy || !state.can_undo;
@@ -181,6 +182,33 @@ function renderStrength() {
   $("material").textContent = m === 0 ? "Material: even" : `Material: ${m > 0 ? "White" : "Black"} +${Math.abs(m)}`;
   const a = state.ai_search;
   $("search-info").textContent = a ? `AI's last move: ${a.simulations} simulations in ${a.seconds}s` : "";
+}
+
+const CAPTURE_ORDER = "pnbrq";
+
+function renderCapturedRow(el, symbols, advantage) {
+  // symbols: pieces this side has taken, e.g. ["p", "n", "p"]; sorted pawns first.
+  const sorted = [...symbols].sort(
+    (a, b) => CAPTURE_ORDER.indexOf(a.toLowerCase()) - CAPTURE_ORDER.indexOf(b.toLowerCase()));
+  let html = "";
+  sorted.forEach((ch, i) => {
+    const classes = [];
+    if (i > 0 && ch !== sorted[i - 1]) classes.push("gap");
+    if (ch === ch.toLowerCase()) classes.push("dark");
+    html += `<img class="${classes.join(" ")}" src="${pieceImage(ch)}" alt="${ch}">`;
+  });
+  if (advantage > 0) html += `<span class="diff">+${advantage}</span>`;
+  el.innerHTML = html;
+}
+
+function renderCaptured() {
+  // Bottom row: what you have taken; top row: what the AI has taken.
+  const you = state.human_color;
+  const ai = you === "white" ? "black" : "white";
+  const whiteAhead = state.strength.material;          // material, from white's side
+  const yourAdvantage = you === "white" ? whiteAhead : -whiteAhead;
+  renderCapturedRow($("captured-bottom"), state.captured[you], yourAdvantage);
+  renderCapturedRow($("captured-top"), state.captured[ai], -yourAdvantage);
 }
 
 function renderMoves() {

@@ -157,7 +157,15 @@ class GameSession:
         over, result, reason = self.game_over()
         replay = self.board.root()      # the game's starting position (not always the usual one)
         san = []
+        # Captured pieces, by the side that captured them: "white" holds the
+        # black pieces white has taken (as symbols like "p", "n"), and vice versa.
+        # Replaying the moves gets en passant and promotions right.
+        captured = {"white": [], "black": []}
         for move in self.board.move_stack:
+            if replay.is_capture(move):
+                taken = (chess.Piece(chess.PAWN, not replay.turn) if replay.is_en_passant(move)
+                         else replay.piece_at(move.to_square))
+                captured["white" if replay.turn == chess.WHITE else "black"].append(taken.symbol())
             san.append(replay.san(move))
             replay.push(move)
         last = self.board.move_stack[-1].uci() if self.board.move_stack else None
@@ -173,6 +181,7 @@ class GameSession:
             "model": self.model,
             "model_label": self._model_label(),
             "moves_san": san,
+            "captured": captured,
             "last_move": last,
             "check_square": check,
             "legal_moves": [m.uci() for m in self.board.legal_moves] if human_turn else [],

@@ -103,3 +103,22 @@ def test_models_list_and_page(client):
     assert client.get("/").status_code == 200
     assert client.get("/static/app.js").status_code == 200
     assert client.get("/static/pieces/wN.svg").status_code == 200
+
+
+def test_captured_pieces(client):
+    session = client.app.state.session
+    client.post("/api/new", json={"color": "white"})
+    for san in ["e4", "d5", "exd5", "Qxd5", "Nc3"]:
+        session.board.push_san(san)
+    cap = client.get("/api/state").json()["captured"]
+    assert cap == {"white": ["p"], "black": ["P"]}
+
+    session.board = chess.Board()                      # en passant
+    for san in ["e4", "a6", "e5", "d5", "exd6"]:
+        session.board.push_san(san)
+    assert client.get("/api/state").json()["captured"]["white"] == ["p"]
+
+    session.board = chess.Board("1n5k/P7/8/8/8/8/8/K7 w - - 0 1")   # capture while promoting
+    session.board.push_san("axb8=Q")
+    assert client.get("/api/state").json()["captured"] == {"white": ["n"], "black": []}
+

@@ -42,6 +42,7 @@ main {
 
 /* ---- strength bar ---- */
 #evalbar {
+  margin-top: 32px;          /* line up with the board, below the top captured row */
   width: 22px;
   height: var(--board-size);
   border-radius: 4px;
@@ -98,6 +99,16 @@ main {
 .coord.rank { left: 3px; top: 1px; }
 .sq.light .coord { color: var(--dark-sq); }
 .sq.dark .coord { color: var(--light-sq); }
+
+/* ---- captured pieces, above and below the board ---- */
+.captured {
+  height: 28px; margin: 2px 0;
+  display: flex; align-items: center;
+}
+.captured img { width: 24px; height: 24px; margin-right: -7px; }
+.captured img.gap { margin-left: 9px; }     /* small space between piece types */
+.captured img.dark { filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.85)); }  /* black pieces on the dark page */
+.captured .diff { margin-left: 12px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 #ghost {
   position: fixed; pointer-events: none; z-index: 10;
